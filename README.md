@@ -2,11 +2,11 @@
 
 ## Description
 
-**version 2.0**
+**version 3.0**
 
 My project asks the user if they want to test basic colors to see which colors are affected by certain types of color blindness. This way of testing colors for safety of color blindness was very limited in it's capabilities. 
 
-In this new version of the code, I have refined the old code so that it uses less lines. This new code also features the option to input a hex code. It does a better job of grading the code on safety than the basic colors feature. After receiving the grade, the user will also be prompted to have their safety test results to be outputted into a file for them.
+In this new version of the code, the hex codes tester now saves all previous tests to a file when the code is shutdown. Previous it only saved the most recent test.
 
 ## Developer
 

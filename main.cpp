@@ -3,12 +3,12 @@
 #include <vector>
 #include <istream>
 #include <iterator>
+#include <sstream>
 #include <fstream> 
 using namespace std;
 
 void basicColorsTester();
 void validityHexChecker(string& inputHexCode, vector<char> hexCheck);
-
 
 void basicColorsTester()
   {
@@ -219,8 +219,44 @@ RGB simulateColorBlindness(RGB c, string type)
   }
 
 
+class HexTestHistory
+{
+private:
+    vector<string> testResults;
+    string fileName;
+public:
+    HexTestHistory(string name)
+    {
+        fileName = name;
+    }
+    void addResult(string result)
+    {
+        testResults.push_back(result);
+    }
+    void saveResults()
+    {
+        ofstream outFile(fileName);
+        if (outFile.is_open())
+        {
+            for (int i = 0; i < testResults.size(); ++i)
+            {
+                outFile << "Test #" << (i + 1) << endl;
+                outFile << testResults[i] << endl;
+            }
+            outFile.close();
+            if (outFile)
+                cout << "Success! Results Saved To '" << fileName << "'" << endl;
+            else
+                cout << "Error: Could Not Save Results." << endl;
+        }
+        else
+            cout << "Error: Could Not Create The Output File." << endl;
+    }
+};
+
 int main()
 {
+    HexTestHistory history("ColorBlindnessReport.txt");
   //bool
     bool check = true;
     bool entryTester = true;
@@ -287,8 +323,9 @@ int main()
     RGB original = hexToRGB(inputHexCode);
     vector<string> conditions = {"Protanopia", "Deuteranopia", "Tritanopia", "Achromatopsia"};
 
-    cout << endl << "Original Color: " << rgbToHex(original) << " (" << original.r << ", " << original.g << ", " << original.b << ")" << endl;
-    cout << "--------------------------------------------------" << endl;
+    ostringstream result;
+    result << "Original Color: " << rgbToHex(original) << " (" << original.r << ", " << original.g << ", " << original.b << ")" << endl;
+    result << "--------------------------------------------------" << endl;
 
     for (int i = 0; i < conditions.size(); i++) 
       {
@@ -303,60 +340,26 @@ int main()
         // Squared distance avoids needing sqrt() from <cmath>
         int distSquared = (dr * dr) + (dg * dg) + (db * db);
 
-        cout << type << "\t| Appears as: " << rgbToHex(sim) << "\t| ";
+        result << type << "\t| Appears as: " << rgbToHex(sim) << "\t| ";
 
         if (distSquared <= 4000) {
-            cout << "[SAFE - Minimal Color Shift]" << endl;
+            result << "[SAFE - Minimal Color Shift]" << endl;
         } else if (distSquared <= 20000) {
-            cout << "[MODERATE SHIFT]" << endl;
+            result << "[MODERATE SHIFT]" << endl;
         } else {
-            cout << "[CAUTION - Heavy Color Distortion]" << endl;
+            result << "[CAUTION - Heavy Color Distortion]" << endl;
         }
       }
+
+    cout << endl << result.str();
+    history.addResult(result.str());
 
     char saveChoice;
-    cout << endl << "Would You Like To Save These Results To An Output File? (y/n): ";
+    cout << endl << "Would You Like To Save All Results To An Output File? (y/n): ";
     cin >> saveChoice;
-
-    if (saveChoice == 'y' || saveChoice == 'Y') 
+    if (saveChoice == 'y' || saveChoice == 'Y')
     {
-      ofstream outFile("ColorBlindnessReport.txt");
-      
-      if (outFile.is_open()) 
-      {
-        outFile << "Original Color: " << rgbToHex(original) << " (" << original.r << ", " << original.g << ", " << original.b << ")\n";
-        outFile << "--------------------------------------------------" << endl;
-
-        for (int i = 0; i < conditions.size(); i++) 
-        {
-          string type = conditions.at(i);
-          RGB sim = simulateColorBlindness(original, type);
-                
-          int dr = original.r - sim.r;
-          int dg = original.g - sim.g;
-          int db = original.b - sim.b;
-          int distSquared = (dr * dr) + (dg * dg) + (db * db);
-
-          outFile << type << "\t| Appears as: " << rgbToHex(sim) << "\t| ";
-
-          if (distSquared <= 4000) 
-          {
-            outFile << "[SAFE - Minimal Color Shift]" << endl;
-          } else if (distSquared <= 20000) 
-          {
-            outFile << "[MODERATE SHIFT]" << endl;
-          } else 
-          {
-            outFile << "[CAUTION - Heavy Color Distortion]" << endl;
-          }
-        }
-        outFile.close();
-        cout << "Success! Results Saved To 'ColorBlindnessResults.txt'" << endl;
-      } 
-      else 
-      {
-        cout << "Error: Could Not Create The Output File." << endl;
-      }
+      history.saveResults();
     }
     }
     if (selectTester == 3)
